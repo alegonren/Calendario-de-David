@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de David</title>
+    <link rel="icon" href="icono_david.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b1120; 
+            --panel-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gold: #fbbf24;
+            --gold-hover: #f59e0b;
+            --event-bg: #334155;
+            --event-border: #475569;
+        }
+
+        body {
+            margin-top: 10px;
+            padding: 20px 20px; 
+            min-height: 100vh;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 90%; 
+            height: 700px; 
+            max-width: 100%; 
+        }
+
+        /* CABECERA */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        h1 {
+            color: var(--gold);
+            margin: 0;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* ZONA DE LOGIN PARA DAVID */
+        .login-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--event-border);
+            transition: opacity 0.5s;
+        }
+
+        .login-box label {
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .login-box input {
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+            width: 120px;
+            outline: none;
+            font-family: monospace;
+        }
+
+        .login-box input:focus { border-color: var(--gold); }
+
+        .btn-login {
+            background: var(--event-bg);
+            color: white;
+            border: 1px solid var(--event-border);
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            background: var(--gold);
+            color: black;
+            border-color: var(--gold);
+        }
+
+        /* BOTÓN APÚNTATE */
+        .btn-apuntate {
+            background: linear-gradient(90deg, var(--gold), #d97706);
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+
+        .btn-apuntate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.5);
+        }
+
+        /* CALENDARIO */
+        .calendar-wrapper {
+            flex-grow: 1; 
+            display: flex;
+            flex-direction: column;
+            background: var(--panel-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(5, 1fr); 
+            gap: 10px;
+            flex-grow: 1; 
+        }
+
+        .day {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--event-border);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow-y: auto; 
+        }
+
+        .date-number {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .today {
+            border: 2px solid var(--gold);
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        .today .date-number { color: var(--gold); }
+
+        /* ESTILOS DE EVENTOS */
+        .event {
+            font-size: 0.8rem;
+            padding: 5px 8px;
+            border-radius: 4px;
+            background: var(--event-bg);
+            font-weight: 600;
+        }
+
+        .event.location { border-left: 3px solid #ef4444; background: rgba(239, 68, 68, 0.1); color: #f87171;}
+        .event.girl { border-left: 3px solid #ec4899; background: rgba(236, 72, 153, 0.1); color: #f472b6;}
+        .event.sport { border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.1); color: #34d399;}
+        .event.trip { border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.1); color: #fbbf24;}
+        .event.study { border-left: 3px solid #8b5cf6; background: rgba(139, 92, 246, 0.1); color: #a78bfa;}
+        .event.free { border-left: 3px solid #64748b; background: rgba(100, 116, 139, 0.1); color: #94a3b8; font-style: italic; }
+
+        /* MAGIA DE SEGURIDAD: DESENFOQUE SI ESTÁ BLOQUEADO */
+        body.locked .secret-text {
+            filter: blur(4px); 
+            opacity: 0.6;
+            user-select: none; 
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: var(--panel-bg);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--gold);
+            width: 400px;
+            max-height: 90vh; /* Por si la pantalla es pequeña */
+            overflow-y: auto;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            color: var(--gold);
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            margin-bottom: 20px;
+            gap: 8px;
+        }
+
+        .form-group label { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .form-group input, .form-group select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--event-border);
+            background: var(--bg-color);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .form-group select { cursor: pointer; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+        .hidden { display: none !important; }
+
+        .btn-cerrar {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            margin-top: 15px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .btn-cerrar:hover { color: white; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--event-border); border-radius: 3px; }
+    </style>
+</head>
+<body class="locked">
+
+    <div class="app-container">
+        <!-- CABECERA -->
+        <div class="header">
+            <h1>Calendario de David <i class="fa-solid fa-champagne-glasses fa-beat " style="color: #fbbf24;"></i> </h1>
+            <div class="header-actions">
+                <div class="login-box" id="loginBox">
+                    <label>Soy David:</label>
+                    <input type="password" id="passInput" placeholder="password">
+                    <button class="btn-login" onclick="comprobarPassword()">Entrar</button>
+                </div>
+
+                <button class="btn-apuntate" onclick="abrirModal()">
+                    APÚNTATE UNA CITA 
+                    <i class="fa-solid fa-heart fa-beat" style="color: #e031c6;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- CALENDARIO -->
+        <div class="calendar-wrapper">
+            <div class="weekdays">
+                <div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div>
+            </div>
+            <div class="days-grid" id="calendarGrid"></div>
+        </div>
+    </div>
+
+    <!-- VENTANA MODAL -->
+    <div class="modal-overlay" id="modalCita">
+        <div class="modal-box">
+            <h2>Gestionar Cita 😏</h2>
+            
+            <div class="form-group">
+                <label>Tu nombre:</label>
+                <input type="text" id="citaNombre" placeholder="Ej: María, Lucía...">
+            </div>
+
+            <!-- CONCEPTO RECUPERADO -->
+            <div class="form-group">
+                <label>Concepto:</label>
+                <select id="citaConcepto" onchange="comprobarConcepto()">
+                    <option value="☕ Café">Café</option>
+                    <option value="😴 Siesta">Siesta</option>
+                    <option value="🔥 Polvo">Polvo</option>
+                    <option value="📚 Biblioteca">Biblioteca</option>
+                    <option value="🍝 Ir a comer">Ir a comer</option>
+                    <option value="🍷 Ir a cenar">Ir a cenar</option>
+                    <option value="Otro">Otro...</option>
+                </select>
+                <!-- Campo oculto que aparece solo si eligen "Otro" -->
+                <input type="text" id="citaConceptoOtro" class="hidden" placeholder="¿Qué plan propones? Escríbelo aquí..." style="margin-top: 10px;">
+            </div>
+            
+            <!-- LOCALIZACIÓN -->
+            <div class="form-group">
+                <label>Localización:</label>
+                <input type="text" id="citaLocalizacion" placeholder="solo rellenar si no es en burgos">
+            </div>
+
+            <div class="form-group">
+                <label>Día de junio (1-30):</label>
+                <input type="number" id="citaDia" min="1" max="30" placeholder="Ej: 18">
+            </div>
+
+            <button class="btn-apuntate" style="width: 100%; justify-content: center;" onclick="agendarCita()">¡APÚNTATE!</button>
+            <button class="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        function comprobarPassword() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === 'LIGON') {
+                document.body.classList.remove('locked');
+                document.getElementById('loginBox').style.display = 'none';
+                alert('¡Bienvenido, jefe! Agenda desbloqueada.');
+            } else {
+                alert('Contraseña incorrecta. ¡Tú no eres David, marrana! 🛑');
+                document.getElementById('passInput').value = '';
+            }
+        }
+
+        const grid = document.getElementById('calendarGrid');
+        for (let i = 1; i <= 35; i++) {
+            let dayDiv = document.createElement('div');
+            dayDiv.className = 'day';
+            
+            if (i <= 30) {
+                dayDiv.id = 'day-' + i;
+                if (i === 6) dayDiv.classList.add('today');
+                dayDiv.innerHTML = `<div class="date-number">${i}</div>`;
+            } else {
+                dayDiv.style.background = 'transparent';
+                dayDiv.style.borderColor = 'transparent';
+            }
+            grid.appendChild(dayDiv);
+        }
+
+        const eventosDavid = {
+            6: [
+                { clase: 'trip', texto: '📍 Salamanca' },
+                { clase: 'girl', texto: '☕ 10:00 Berta' },
+                { clase: 'girl', texto: '🗣️ 16:30 Esther Pablos' }
+            ],
+            10: [
+                { clase: 'sport', texto: '🏋️ Entreno con Lulu' },
+                { clase: 'girl', texto: '😏 22:00 Cardio con Lulu' }
+            ],
+            12: [
+                { clase: 'trip', texto: '📍 Hospitalet' },
+                { clase: 'girl', texto: '😏 La que caiga' }
+            ],
+            13: [
+                { clase: 'trip', texto: '📍 Hospitalet' },
+                { clase: 'girl', texto: '😏 La que caiga' }
+            ],
+            14: [
+                { clase: 'trip', texto: '📍 Hospitalet' },
+                { clase: 'free', texto: '✨ Resacón' },
+            ],
+            15: [
+                { clase: 'study', texto: '📝 12:00 Examen' },
+            ],
+            17: [
+                { clase: 'sport', texto: '🏋️ 18:30 Entreno con Lulu' },
+                { clase: 'girl', texto: '😏 22:00 Cardio con Lulu' }
+            ],
+            20: [
+                { clase: 'trip', texto: '📍 León' },
+                { clase: 'sport', texto: '🏋️ 16:20 Semi chill' },
+                { clase: 'sport', texto: '🏋️ 17:20 Ganar a Toumani' },
+                { clase: 'sport', texto: '🏋️ 19:00 Ganar a Fito' },
+                { clase: 'girl', texto: '😏 22:00 Meter mano a Lulu en el coche' }
+            ],
+            24: [
+                { clase: 'sport', texto: '🏋️ 18:30 Entreno con Lulu' },
+                { clase: 'girl', texto: '😏 22:00 Cardio con Lulu' }
+            ],
+            27: [
+                { clase: 'trip', texto: '📍 Pamplona' },
+                { clase: 'sport', texto: '🏋️ 12:20 100 extra'},
+                { clase: 'girl', texto: '😏 18:30 Siesta con Lulu' },
+                { clase: 'girl', texto: '😏 22:00 Fiesta con Claudia' }
+            ],
+        };
+
+        for (const [dia, eventos] of Object.entries(eventosDavid)) {
+            const dayCell = document.getElementById('day-' + dia);
+            if (dayCell) {
+                eventos.forEach(ev => {
+                    dayCell.innerHTML += `<div class="event ${ev.clase}"><span class="secret-text">${ev.texto}</span></div>`;
+                });
+            }
+        }
+
+        const modal = document.getElementById('modalCita');
+
+        function abrirModal() { modal.style.display = 'flex'; }
+        
+        function cerrarModal() {
+            modal.style.display = 'none';
+            document.getElementById('citaNombre').value = '';
+            document.getElementById('citaLocalizacion').value = '';
+            document.getElementById('citaDia').value = '';
+            
+            // Reseteo del concepto
+            document.getElementById('citaConcepto').value = '☕ Café';
+            document.getElementById('citaConceptoOtro').value = '';
+            document.getElementById('citaConceptoOtro').classList.add('hidden');
+        }
+
+        // Lógica para mostrar/ocultar el input de "Otro"
+        function comprobarConcepto() {
+            const seleccion = document.getElementById('citaConcepto').value;
+            const inputOtro = document.getElementById('citaConceptoOtro');
+            
+            if (seleccion === 'Otro') {
+                inputOtro.classList.remove('hidden');
+                inputOtro.focus();
+            } else {
+                inputOtro.classList.add('hidden');
+            }
+        }
+
+        function agendarCita() {
+            const nombre = document.getElementById('citaNombre').value;
+            const localizacion = document.getElementById('citaLocalizacion').value;
+            const dia = parseInt(document.getElementById('citaDia').value);
+            const selectConcepto = document.getElementById('citaConcepto').value;
+            
+            let conceptoFinal = selectConcepto;
+
+            // Extraemos el concepto personalizado si han marcado "Otro"
+            if (selectConcepto === 'Otro') {
+                const otroTexto = document.getElementById('citaConceptoOtro').value;
+                if (!otroTexto) {
+                    alert("Por favor, especifica cuál es el plan alternativo.");
+                    return;
+                }
+                conceptoFinal = `💖 ${otroTexto}`;
+            }
+
+            if (!nombre || !dia) {
+                alert("¡Eh! Rellena los datos que la agenda de David está muy cotizada.");
+                return;
+            }
+            if (dia < 1 || dia > 30) {
+                alert("Solo gestionamos citas para junio (1-30).");
+                return;
+            }
+
+            const dayCell = document.getElementById('day-' + dia);
+            if (dayCell) {
+                // Etiqueta de localización (solo si rellenan el campo)
+                if (localizacion.trim() !== "") {
+                    const eventoLoc = document.createElement('div');
+                    eventoLoc.className = 'event trip';
+                    eventoLoc.innerHTML = `<span class="secret-text">📍 ${localizacion}</span>`;
+                    dayCell.appendChild(eventoLoc);
+                }
+
+                // Cita principal con concepto
+                const nuevoEvento = document.createElement('div');
+                nuevoEvento.className = 'event girl';
+                nuevoEvento.innerHTML = `<span class="secret-text">${conceptoFinal} con ${nombre}</span>`;
+                
+                dayCell.appendChild(nuevoEvento);
+                cerrarModal();
+            }
+        }
+    </script>
+</body>
+</html>
